@@ -11,6 +11,7 @@ use app\models\CompanySearch;
 use app\models\CorporateSecretary;
 use app\models\Director;
 use app\models\Dividend;
+use app\models\FinancialReport;
 use app\models\IssuedBond;
 use app\models\PublicAccountant;
 use app\models\Shareholder;
@@ -65,7 +66,7 @@ class CompanyController extends Controller
         $model = $this->findModelWithRelations($id);
         $queryParams = Yii::$app->request->queryParams;
 
-        $validTabs = ['profile', 'shareholders', 'commissioners', 'directors', 'subsidiaries', 'dividends', 'bonds'];
+        $validTabs = ['profile', 'shareholders', 'commissioners', 'directors', 'subsidiaries', 'dividends', 'bonds', 'financials'];
         $activeTab = $queryParams['tab'] ?? null;
         if (!in_array($activeTab, $validTabs, true)) {
             if (isset($queryParams['sh-page']) || isset($queryParams['sh-sort'])) {
@@ -80,6 +81,8 @@ class CompanyController extends Controller
                 $activeTab = 'dividends';
             } elseif (isset($queryParams['ib-page']) || isset($queryParams['ib-sort'])) {
                 $activeTab = 'bonds';
+            } elseif (isset($queryParams['fr-page']) || isset($queryParams['fr-sort'])) {
+                $activeTab = 'financials';
             } else {
                 $activeTab = 'profile';
             }
@@ -175,6 +178,21 @@ class CompanyController extends Controller
             ],
         ]);
 
+        $financialReportsProvider = new ActiveDataProvider([
+            'query' => FinancialReport::find()->where(['company_id' => $id]),
+            'pagination' => [
+                'pageSize' => 20,
+                'pageParam' => 'fr-page',
+                'pageSizeParam' => 'fr-per-page',
+                'params' => array_merge($queryParams, ['tab' => 'financials']),
+            ],
+            'sort' => [
+                'defaultOrder' => ['fiscal_year' => SORT_DESC, 'period_end' => SORT_DESC, 'concept' => SORT_ASC],
+                'sortParam' => 'fr-sort',
+                'params' => array_merge($queryParams, ['tab' => 'financials']),
+            ],
+        ]);
+
         return $this->render('view', [
             'model' => $model,
             'profile' => $model->profile,
@@ -184,6 +202,7 @@ class CompanyController extends Controller
             'subsidiariesProvider' => $subsidiariesProvider,
             'dividendsProvider' => $dividendsProvider,
             'issuedBondsProvider' => $issuedBondsProvider,
+            'financialReportsProvider' => $financialReportsProvider,
             'activeTab' => $activeTab,
         ]);
     }

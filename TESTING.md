@@ -37,7 +37,7 @@ Dokumen ini mencatat konfigurasi lingkungan pengujian, matriks kasus uji, status
 | **TC-08** | **UI Master-Detail 7 Tabs & `AccessControl`** | Uji `GET /`, `company/index`, `company/view` (`AALI` & `BBCA` dengan 7 tab Bootstrap 4 + Pjax), serta akses tamu ke `company/create` & `profile/create`. | Halaman baca mengembalikan `HTTP 200 OK` dengan 7 tab aktif; aksi mutasi tamu diarahkan `HTTP 302` ke login. | **PASS** |
 | **TC-09** | **RESTful API v1 (`/api/v1/companies`)** | Uji otentikasi Bearer Token (`401`), validasi (`422`), CRUD, filter, `?expand`, dan sub-resource. | Seluruh skenario functional API (`CompanyApiCest`) lulus. | **PLANNED** |
 | **TC-10** | **Hybrid IDX Importer (CLI & Web UI)** | Uji `./yii idx/import-file` (`--dry-run=1` dengan JSON native IDX `BBCA`: 1 profil, 20 pemegang saham, 4 komisaris, 12 direksi), akses tamu `idx-import/index` (`302`), dan akses login (`200`). | CLI dry-run lulus `1 berhasil, 0 gagal`; Web UI terlindungi `AccessControl` dan merender 2 tab (`Upload File` & `Sync via HTTP`). | **PASS** |
-| **TC-11** | **Parser Laporan Keuangan XBRL** | Uji ekstraksi pos laporan keuangan dari berkas XBRL resmi IDX ke database. | Data XBRL tersimpan idempotent dalam transaksi DB tanpa duplikasi. | **PLANNED** |
+| **TC-11** | **Parser Laporan Keuangan XBRL** | Uji ekstraksi pos laporan keuangan dari berkas XBRL resmi IDX ke database. | Data XBRL tersimpan idempotent dalam transaksi DB tanpa duplikasi. | **PASS** (`XbrlParserServiceTest`) |
 
 ---
 

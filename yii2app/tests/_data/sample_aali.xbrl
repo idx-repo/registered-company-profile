@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl
+    xmlns:xbrli="http://www.xbrl.org/2003/instance"
+    xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+    xmlns:idx-cor="http://www.idx.co.id/xbrl/taxonomy/2020-01-01/cor">
+
+    <xbrli:context id="CTX_FY2025_INSTANT">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://www.idx.co.id">AALI</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:instant>2025-12-31</xbrli:instant>
+        </xbrli:period>
+    </xbrli:context>
+
+    <xbrli:context id="CTX_FY2025_DURATION">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://www.idx.co.id">AALI</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:startDate>2025-01-01</xbrli:startDate>
+            <xbrli:endDate>2025-12-31</xbrli:endDate>
+        </xbrli:period>
+    </xbrli:context>
+
+    <xbrli:unit id="U_IDR">
+        <xbrli:measure>iso4217:IDR</xbrli:measure>
+    </xbrli:unit>
+
+    <idx-cor:Assets contextRef="CTX_FY2025_INSTANT" unitRef="U_IDR" decimals="0">28901234567890.1234</idx-cor:Assets>
+    <idx-cor:Liabilities contextRef="CTX_FY2025_INSTANT" unitRef="U_IDR" decimals="0">6543210987654.0000</idx-cor:Liabilities>
+    <idx-cor:Revenue contextRef="CTX_FY2025_DURATION" unitRef="U_IDR" decimals="0">21450000000000</idx-cor:Revenue>
+    <idx-cor:EntityName contextRef="CTX_FY2025_DURATION">PT Astra Agro Lestari Tbk</idx-cor:EntityName>
+</xbrli:xbrl>

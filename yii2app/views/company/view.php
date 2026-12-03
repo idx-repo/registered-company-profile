@@ -123,6 +123,14 @@ $this->params['breadcrumbs'][] = $model->code;
                         ]),
                         'active' => $activeTab === 'bonds',
                     ],
+                    [
+                        'label' => 'Laporan Keuangan (' . $financialReportsProvider->getTotalCount() . ')',
+                        'content' => $this->render('_financial_reports_tab', [
+                            'model' => $model,
+                            'financialReportsProvider' => $financialReportsProvider,
+                        ]),
+                        'active' => $activeTab === 'financials',
+                    ],
                 ],
                 'options' => ['class' => 'nav-tabs mb-3 font-weight-bold'],
             ]); ?>

@@ -70,9 +70,8 @@ Daftar pekerjaan, perbaikan teknis, dan roadmap pengembangan untuk aplikasi **Re
 
 - [x] **Hybrid Importer Emiten IDX (CLI & Web UI)**
   Service `IdxImporter`, console command `IdxController` (`./yii idx/import-file` & `./yii idx/sync`), serta Web UI (`IdxImportController`, `IdxImportForm`, `views/idx-import/*`) untuk impor JSON native IDX, JSON sederhana, CSV, dan HTTP sync (terlindungi `AccessControl`) sudah diimplementasikan dan terverifikasi.
-- [ ] **Integrasi Ulang Parser Laporan Keuangan XBRL**
-  - Evaluasi kompatibilitas `lyquidity/xbrl` (atau alternatif parser XBRL yang mendukung PHP 8.4 dengan versi stabil, bukan `dev-master`).
-  - Manfaatkan ekstensi `bcmath` (sudah terpasang di `docker/php/Dockerfile`) untuk mengekstrak pos laporan keuangan interim & tahunan IDX dari berkas instance XBRL ke tabel `financial_report`.
+- [x] **Integrasi Ulang Parser Laporan Keuangan XBRL**
+  - Mengimplementasikan parser XBRL 2.1 native PHP 8.4 (`XbrlParserService`) berbasis `DOMDocument`/`DOMXPath` + `bcmath` (tanpa dependensi `lyquidity/*` `dev-master`), tabel `financial_reports` (`m261203_000003_create_financial_reports_table`), model `FinancialReport`, console command `./yii xbrl/import-file`, serta unit test `XbrlParserServiceTest` (idempotent).
 
 ---
 
