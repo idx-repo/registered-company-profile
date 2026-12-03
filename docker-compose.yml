@@ -1,0 +1,55 @@
+services:
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: rcp-php
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./yii2app:/var/www/html
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      YII_ENV: ${YII_ENV:-dev}
+      YII_DEBUG: ${YII_DEBUG:-true}
+      DB_HOST: ${DB_HOST:-mariadb}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-rcp}
+      DB_USER: ${DB_USER:-rcp}
+      DB_PASS: ${DB_PASS:-rcp}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - rcp-net
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: rcp-mariadb
+    restart: unless-stopped
+    ports:
+      - "${DB_EXPOSE_PORT:-3306}:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: ${DB_NAME:-rcp}
+      MARIADB_USER: ${DB_USER:-rcp}
+      MARIADB_PASSWORD: ${DB_PASS:-rcp}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./mysql/create-table.sql:/docker-entrypoint-initdb.d/01-create-table.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - rcp-net
+
+volumes:
+  mariadb_data:
+
+networks:
+  rcp-net:
+    driver: bridge
