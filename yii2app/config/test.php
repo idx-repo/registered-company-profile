@@ -7,6 +7,7 @@ $db = require __DIR__ . '/test_db.php';
  */
 return [
     'id' => 'basic-tests',
+    'name' => 'Registered Companies Profile',
     'basePath' => dirname(__DIR__),
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
@@ -16,6 +17,7 @@ return [
     'components' => [
         'db' => $db,
         'mailer' => [
+            'class' => 'yii\symfonymailer\Mailer',
             'useFileTransport' => true,
         ],
         'assetManager' => [

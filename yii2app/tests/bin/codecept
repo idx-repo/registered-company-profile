@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+resolve_php_bin() {
+    if [[ -n "${PHP_BIN:-}" && -x "$PHP_BIN" ]]; then
+        echo "$PHP_BIN"
+        return
+    fi
+
+    if [[ -x "$HOME/.phpbrew/php/php-8.4.28/bin/php" ]]; then
+        echo "$HOME/.phpbrew/php/php-8.4.28/bin/php"
+        return
+    fi
+
+    local candidate
+    candidate="$(ls -1d "$HOME"/.phpbrew/php/php-8.*/bin/php 2>/dev/null | sort -V | tail -n 1 || true)"
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+        echo "$candidate"
+        return
+    fi
+
+    command -v php
+}
+
+PHP_EXEC="$(resolve_php_bin)"
+exec "$PHP_EXEC" "$APP_DIR/vendor/bin/codecept" -c "$APP_DIR" "$@"

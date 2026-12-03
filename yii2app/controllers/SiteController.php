@@ -3,12 +3,16 @@
 namespace app\controllers;
 
 use Yii;
+use app\models\Commissioner;
+use app\models\Company;
+use app\models\Director;
+use app\models\LoginForm;
+use app\models\Profile;
+use app\models\Shareholder;
 use yii\filters\AccessControl;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\Response;
-use yii\filters\VerbFilter;
-use app\models\LoginForm;
-use app\models\ContactForm;
 
 class SiteController extends Controller
 {
@@ -19,7 +23,7 @@ class SiteController extends Controller
     {
         return [
             'access' => [
-                'class' => AccessControl::className(),
+                'class' => AccessControl::class,
                 'only' => ['logout'],
                 'rules' => [
                     [
@@ -30,7 +34,7 @@ class SiteController extends Controller
                 ],
             ],
             'verbs' => [
-                'class' => VerbFilter::className(),
+                'class' => VerbFilter::class,
                 'actions' => [
                     'logout' => ['post'],
                 ],
@@ -47,21 +51,44 @@ class SiteController extends Controller
             'error' => [
                 'class' => 'yii\web\ErrorAction',
             ],
-            'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
-            ],
         ];
     }
 
     /**
-     * Displays homepage.
+     * Menampilkan halaman beranda dengan ringkasan statistik emiten.
      *
      * @return string
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $stats = [
+            'companies' => 0,
+            'profiles' => 0,
+            'shareholders' => 0,
+            'officers' => 0,
+        ];
+        $featuredCompanies = [];
+
+        try {
+            $stats = [
+                'companies' => (int) Company::find()->count(),
+                'profiles' => (int) Profile::find()->count(),
+                'shareholders' => (int) Shareholder::find()->count(),
+                'officers' => (int) Commissioner::find()->count() + (int) Director::find()->count(),
+            ];
+
+            $featuredCompanies = Company::find()
+                ->orderBy(['code' => SORT_ASC])
+                ->limit(6)
+                ->all();
+        } catch (\Throwable $e) {
+            Yii::warning('Gagal membaca ringkasan database rcp: ' . $e->getMessage(), __METHOD__);
+        }
+
+        return $this->render('index', [
+            'stats' => $stats,
+            'featuredCompanies' => $featuredCompanies,
+        ]);
     }
 
     /**
@@ -99,25 +126,7 @@ class SiteController extends Controller
     }
 
     /**
-     * Displays contact page.
-     *
-     * @return Response|string
-     */
-    public function actionContact()
-    {
-        $model = new ContactForm();
-        if ($model->load(Yii::$app->request->post()) && $model->contact(Yii::$app->params['adminEmail'])) {
-            Yii::$app->session->setFlash('contactFormSubmitted');
-
-            return $this->refresh();
-        }
-        return $this->render('contact', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Displays about page.
+     * Menampilkan halaman Tentang Aplikasi.
      *
      * @return string
      */
